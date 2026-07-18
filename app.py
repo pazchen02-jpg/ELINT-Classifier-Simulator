@@ -9,7 +9,7 @@ from signal_classifier import SignalClassifier
 # הגדרת תצורת דף רחבה ב-Streamlit
 st.set_page_config(layout="wide", page_title="ELINT Classifier & Simulator")
 
-st.title("🕵️ ELINT Signal Classifier & Simulator")
+st.title("🔍 ELINT Signal Classifier & Simulator")
 st.subheader("RF ")
 st.write("---")
 
