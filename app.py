@@ -83,15 +83,29 @@ if st.sidebar.button("signal createion 🚀", use_container_width=True):
     col_graph1, col_graph2 = st.columns(2)
 
     with col_graph1:
-        st.write("Signal in Time Domain")
+        st.write("📊 Signal in Time Domain (Power Envelope)")
         fig_time, ax_time = plt.subplots(figsize=(6, 4))
-        # מציגים רק חלק קטן מהאות בשביל הרזולוציה בגרף
-        display_samples = min(5000, len(iq_noisy))
-        t_axis = np.arange(display_samples) / sample_rate
-        ax_time.plot(t_axis * 1000, np.abs(iq_noisy[:display_samples]), color='cyan', label='Amplitude')
+        
+        # 1. מציגים את כל האות כדי לראות את מבנה הפולסים / TDMA Slots
+        # (אם האות ארוך מדי, אפשר להגביל למשל ל-200,000 דגימות, אבל לא ל-5000)
+        display_samples = len(iq_noisy) 
+        
+        # 2. חישוב ציר הזמן במילשניות
+        t_axis = (np.arange(display_samples) / sample_rate) * 1000
+        
+        # 3. חישוב הספק האות (Power Envelope = |IQ|^2)
+        power_envelope = np.abs(iq_noisy[:display_samples])**2
+        
+        # שרטוט הספק האות בזמן
+        ax_time.plot(t_axis, power_envelope, color='cyan', linewidth=1, label='Power Envelope')
+        
         ax_time.set_xlabel("Time [ms]")
-        ax_time.set_ylabel("Magnitude")
+        ax_time.set_ylabel("Power (Linear)")
         ax_time.grid(True, alpha=0.3)
+        
+        # התאמת גבולות ציר ה-X למשך האות האמיתי
+        ax_time.set_xlim(0, t_axis[-1])
+        
         st.pyplot(fig_time)
 
     with col_graph2:
