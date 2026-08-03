@@ -19,7 +19,7 @@ st.sidebar.header("⚙️ settings")
 # בחירת סוג האות לייצור
 signal_choice = st.sidebar.selectbox(
     "create a signal",
-    ("Barrage Jammer", "FMCW Radar", "FM Radio", "BPSK")
+    ("Barrage Jammer", "Sweep Jammer", "FMCW Radar", "FM Radio", "BPSK")
 )
 
 # הגדרות ערוץ כלליות
@@ -53,7 +53,9 @@ if st.sidebar.button("signal createion 🚀", use_container_width=True):
     
     elif signal_choice == "BPSK":
         iq_raw, metadata = gen.generate_bpsk()
-        
+
+    elif signal_choice == "Sweep Jammer":
+        iq_raw, metadata = gen.generate_sweep_jamming(f_min=-400000, f_max=400000, sweep_time_sec=0.005)
     else:
         gen.sweep_bw_hz = sweep_bw
         gen.pulse_width_sec = pulse_width

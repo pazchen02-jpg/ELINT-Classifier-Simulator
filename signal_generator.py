@@ -135,3 +135,40 @@ class SignalGenerator():
             "is_continuous": True
         }
         return self.iq_data, metadata
+    
+
+    def generate_sweep_jamming(self, f_min=-400000, f_max=400000, sweep_time_sec=0.005, freq_noise_std=0.0):
+        """
+        מייצר אות חסימה סורק (Sweep Jammer) רציף.
+        התדר משתנה ליניארית מ-f_min ל-f_max בכל מחזור סריקה (sweep_time_sec).
+        """
+        N = int(self.sample_rate * self.duration_sec)
+        dt = 1.0 / self.sample_rate
+        t = np.arange(N) * dt
+        
+        # 1. חישוב קצב שינוי התדר (Chirp Rate - gamma)
+        delta_f = f_max - f_min
+        gamma = delta_f / sweep_time_sec
+        
+        # 2. חישוב התדר הרגעי לכל נקודת זמן
+        t_mod = t % sweep_time_sec
+        f_t = f_min + gamma * t_mod
+        
+        # 3. הוספת רעש תדר (אם הוגדר) כדי "ללכלך" את ה-Sweep ולסגור חורים בספקטרום
+        if freq_noise_std > 0:
+            noise = np.random.normal(0, freq_noise_std, size=N)
+            f_t += noise
+        
+        # 4. מעבר מתדר לפאזה מצטברת באמצעות אינטגרל נומרי
+        phase = 2 * np.pi * np.cumsum(f_t) * dt
+        
+        # 5. יצירת האות הקומפלקסי (IQ Baseband)
+        self.iq_data = np.exp(1j * phase)
+
+        metadata = {
+            "signal_type": "Sweep Jammer",
+            "sample_rate": self.sample_rate,
+            "is_continuous": True
+        }
+       
+        return self.iq_data, metadata

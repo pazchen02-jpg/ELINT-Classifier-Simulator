@@ -106,6 +106,10 @@ class SignalClassifier:
                 # באות BPSK יש שונות פאזה מורגשת (בגלל הקפיצות) אך התדר הרגעי יציב יחסית
                 classification = "BPSK Signal"
 
+            elif is_chirp and self.bandwidth_hz > 50e3:
+                # אות רציף בעל שינוי תדר ליניארי ורוחב פס משמעותי -> Sweep Jammer!
+                classification = "Sweep Jammer"
+
             else:
                 classification = "Continuous Transmission"
         else:
